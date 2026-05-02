@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>✏️ Modifier événement</h3>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input class="form-control mb-2" type="text" name="titre" value="{{ event.titre }}">
+
+    <textarea class="form-control mb-2" name="description">{{ event.description }}</textarea>
+
+    <input class="form-control mb-2" type="date" name="date" value="{{ event.date }}">
+
+    <input class="form-control mb-2" type="text" name="type" value="{{ event.type }}">
+
+    <input class="form-control mb-2" type="text" name="lieu" value="{{ event.lieu }}">
+
+    {% if event.image %}
+        <img src="{{ url_for('static', filename='images/' + event.image) }}"
+             style="height:150px; object-fit:cover;" class="mb-2">
+    {% endif %}
+
+    <input class="form-control mb-2" type="file" name="image">
+
+    <button class="btn btn-primary">Mettre a jour</button>
+
+
+</form>
+
+{% endblock %}

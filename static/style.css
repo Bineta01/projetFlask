@@ -1,0 +1,78 @@
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* 📦 GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+/* 🧩 CARD */
+.card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* 🖼 IMAGE */
+.card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.no-image {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ddd;
+}
+
+/* 📝 TEXTE */
+.card h3 {
+    margin: 10px;
+}
+
+.card p {
+    margin: 5px 10px;
+    color: #555;
+}
+
+.info {
+    padding: 0 10px;
+    font-size: 14px;
+}
+
+/* 🔘 BOUTONS */
+.actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+}
+
+.btn {
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.edit {
+    background: #3498db;
+    color: white;
+}
+
+.delete {
+    background: #e74c3c;
+    color: white;
+}

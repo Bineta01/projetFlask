@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>👤 Dashboard Administrateur </h2>
+
+<div class="btn-container mt-3">
+    <div class="d-flex justify-content-end"> 
+        <a href="{{ url_for('export_excel') }}" class="excel-btn" >📊 Exporter Rapport</a> 
+    </div>
+</div>
+
+<a href="/ajouter" class="btn btn-success mb-3">➕ Ajouter événement</a>
+
+<div class="container mt-4 mb-4">
+    <h2> 📄 Liste des événements </h2>
+</div>
+
+
+<div class="row">
+
+{% for event in events %}
+<div class="col-md-4">
+
+    <div class="card shadow mb-3">
+
+        {% if event.image %}
+        <img src="{{ url_for('static', filename='images/' + event.image) }}"
+             style="height:200px; object-fit:cover;">
+        {% endif %}
+
+        <div class="card-body">
+
+            <h5>{{ event.titre }}</h5>
+            <p>{{ event.description }}</p>
+
+            <p>📅 {{ event.date }}</p>
+            <p>🏷️ {{ event.type }}</p>
+            <p>📍 {{ event.lieu }}</p>
+
+            <a href="/modifier/{{ event.id }}" class="btn btn-warning btn-sm">Modifier</a>
+            <a href="/supprimer/{{ event.id }}" class="btn btn-danger btn-sm">Supprimer</a>
+
+        </div>
+
+    </div>
+
+</div>
+{% endfor %}
+
+</div>
+
+{% endblock %}
+

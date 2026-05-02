@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+<div class="col-md-5">
+
+<div class="card shadow-lg p-4 border-0">
+    <h3 class="text-center mb-4"> Authentification</h3>
+
+    <form method="POST">
+
+        <!-- EMAIL -->
+        <div class="mb-3">
+            <label>Email</label>
+            <input class="form-control" type="email" name="email" placeholder="ex: user@gmail.com" required>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-3">
+            <label>Mot de passe</label>
+            <input class="form-control" type="password" name="password" placeholder="Minimum 6 caractères" required>
+        </div>
+
+        <!-- CONFIRM -->
+        <div class="mb-3">
+            <label>Confirmer votre mot de passe</label>
+            <input class="form-control" type="password" name="confirm" required>
+        </div>
+
+        <!-- BUTTON -->
+        <button class="btn btn-primary w-100">Créer un compte</button>
+
+    </form>
+
+    <hr>
+
+    <p class="text-center">
+        Déjà un compte ? <a href="/login">Se connecter</a>
+    </p>
+
+</div>
+
+</div>
+</div>
+
+{% endblock %}

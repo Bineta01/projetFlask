@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>➕ Ajouter événement</h3>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input class="form-control mb-2" type="text" name="titre" placeholder="Titre" required>
+
+    <textarea class="form-control mb-2" name="description" placeholder="Description"></textarea>
+
+    <input class="form-control mb-2" type="date" name="date">
+
+    <input class="form-control mb-2" type="text" name="type" placeholder=" Type événement">
+
+    <input class="form-control mb-2" type="text" name="lieu" placeholder=" Lieu événement">
+
+    <input class="form-control mb-2" type="file" name="image">
+
+    <button class="btn btn-success">Ajouter</button>
+
+</form>
+
+
+{% endblock %}

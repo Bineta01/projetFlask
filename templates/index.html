@@ -1,0 +1,1011 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ================= NAVBAR PREMIUM ================= -->
+<nav class="navbar">
+    <div class="logo">
+        <span class="logo-icon">✨</span>
+        <span>EventPro</span>
+    </div>
+    <div class="nav-links">
+        <a href="#" class="nav-link">Accueil</a>
+        <a href="#events" class="nav-link">Événements</a>
+        <a href="#why" class="nav-link">A Propos</a>
+        <a href="#contact" class="nav-link">Contact</a>
+    </div>
+    <div class="nav-actions">
+        <button onclick="toggleDarkMode()" class="dark-btn">🌙</button>
+        {% if session.get('user_id'== 'admin') %}
+            <a href="/dashboard" class="btn-nav">Dashboard</a>
+        {% else %}
+            <a href="/login" class="btn-nav">Connexion</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <div class="hero-content" data-aos="fade-up">
+        <div class="hero-badge">🔥 La nouvelle façon d'organiser</div>
+        <h1>Organise tes événements<br><span class="gradient-text">comme un produit tech</span> 🚀</h1>
+        <p>Une plateforme moderne, intuitive et puissante pour créer, gérer et partager facilement.</p>
+        <div class="hero-buttons">
+            {% if session.get('user_id') %}
+                <a href="/dashboard" class="btn-primary">Accéder →</a>
+            {% else %}
+                <a href="/login" class="btn-primary">Commencer →</a>
+            {% endif %}
+            <a href="#events" class="btn-secondary">Explorer</a>
+        </div>
+        
+    </div>
+</section>
+
+<!-- ================= FILTRES + EVENTS ================= -->
+<section id="events" class="section">
+    <div class="section-header" data-aos="fade-up">
+        <div class="section-badge">Événements</div>
+        <h2>Découvrez nos <span class="gradient-text">prochains événements</span></h2>
+        <p>Trouvez l'événement parfait qui correspond à vos envies</p>
+    </div>
+    
+    <!-- FILTRES -->
+    <div class="filters-container" data-aos="fade-up">
+        <div class="filters-wrapper">
+            <div class="filter-group">
+                <label>🎟 Type d'événement</label>
+                <select id="filterType" class="filter-select">
+                    <option value="">Tous les types</option>
+                    {% for t in types %}
+                        <option value="{{ t.type }}">{{ t.type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>📅 Date</label>
+                <select id="filterDate" class="filter-select">
+                    <option value="">Toutes les dates</option>
+                    {% for d in dates %}
+                        <option value="{{ d.date }}">{{ d.date }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>📍 Lieu</label>
+                <select id="filterLieu" class="filter-select">
+                    <option value="">Tous les lieux</option>
+                    {% set lieux_uniques = [] %}
+                    {% for event in events %}
+                        {% if event.lieu not in lieux_uniques %}
+                            {% set _ = lieux_uniques.append(event.lieu) %}
+                            <option value="{{ event.lieu }}">{{ event.lieu }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+           <button id="resetFilters" class="btn-reset">Tous les événements</button>
+        </div>
+    </div>
+
+    <div class="results-info" id="resultsInfo"></div>
+    
+    <div class="grid" id="eventsGrid">
+        {% for event in events %}
+        <div class="card" data-aos="zoom-in" 
+             data-type="{{ event.type }}"
+             data-date="{{ event.date }}"
+             data-lieu="{{ event.lieu }}">
+            {% if event.image %}
+            <div class="card-image">
+                <img src="{{ url_for('static', filename='images/' + event.image) }}" alt="{{ event.titre }}">
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <div class="card-badge">{{ event.type }}</div>
+                <h3>{{ event.titre }}</h3>
+                <p>{{ event.description[:100] }}{% if event.description|length > 100 %}...{% endif %}</p>
+                <div class="meta">
+                    <span class="meta-item">📍 {{ event.lieu }}</span>
+                    <span class="meta-item">📅 {{ event.date }}</span>
+                </div>
+
+                         
+                <!-- BOUTON PARTICIPER -->
+                <div class="card-actions">
+                    {% if session.get('user_id') %}
+                        <form action="{{ url_for('participer', event_id=event.id) }}" method="POST">
+                            <button type="submit" class="btn-participate">
+                                🎫 S'inscrire
+                            </button>
+                        </form>
+                        
+                    {% else %}
+                        <a href="/login" class="btn-participate btn-participate-login">
+                            🔐 Connectez-vous pour s'inscrire
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="noResults" class="no-results" style="display: none;">
+        <div class="no-results-icon">🔍</div>
+        <h3>Aucun événement trouvé</h3>
+        <p>Aucun événement ne correspond à vos critères</p>
+        <button onclick="resetAllFilters()" class="btn-primary">Voir tous les événements</button>
+    </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section id="why" class="section dark">
+    <div class="section-header" data-aos="fade-up">
+        <div class="section-badge">Pourquoi nous choisir</div>
+        <h2>Une expérience <span class="gradient-text">sans compromis</span></h2>
+        <p>Des fonctionnalités pensées pour vous simplifier la vie</p>
+    </div>
+    <div class="grid-3">
+        <div class="box" data-aos="fade-up" data-aos-delay="100">
+            <div class="box-icon">⚡</div>
+            <h3>Ultra Rapide</h3>
+            <p>Création et gestion en quelques secondes</p>
+        </div>
+        <div class="box" data-aos="fade-up" data-aos-delay="200">
+            <div class="box-icon">🎯</div>
+            <h3>Simple & Intuitif</h3>
+            <p>Interface pensée pour l'utilisateur</p>
+        </div>
+        <div class="box" data-aos="fade-up" data-aos-delay="300">
+            <div class="box-icon">🌍</div>
+            <h3>Portée Mondiale</h3>
+            <p>Partagez vos événements partout</p>
+        </div>
+    </div>
+</section>
+
+
+
+
+<!-- ================= FOOTER ================= -->
+<footer id="contact" class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <div class="footer-logo">
+                <span class="logo-icon">✨</span>
+                <span>EventPro</span>
+            </div>
+            <p>La plateforme moderne pour tous vos événements</p>
+            <div class="social-links">
+                <a href="#" class="social-link">📘</a>
+                <a href="#" class="social-link">📷</a>
+                <a href="#" class="social-link">🐦</a>
+                <a href="#" class="social-link">💼</a>
+            </div>
+        </div>
+        <div class="footer-section">
+            <h4>Liens rapides</h4>
+            <a href="#">Accueil</a>
+            <a href="#events">Événements</a>
+            <a href="#why">Pourquoi</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-section">
+            <h4>Support</h4>
+            <a href="#">Centre d'aide</a>
+            <a href="#">FAQ</a>
+            <a href="#">Conditions</a>
+            <a href="#">Confidentialité</a>
+        </div>
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>📧 contact@eventapp.com</p>
+            
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2024 EventPro - Tous droits réservés</p>
+    </div>
+</footer>
+
+<style>
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    transition: background 0.3s, color 0.3s;
+    padding-top: 70px;
+}
+
+.dark-mode {
+    background: #0f172a;
+    color: #f1f5f9;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    border-radius: 10px;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.dark-mode .navbar {
+    background: rgba(15, 23, 42, 0.95);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: inherit;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.nav-link:hover {
+    color: #4f46e5;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.btn-nav {
+    background: #4f46e5;
+    color: white;
+    padding: 8px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.btn-nav:hover {
+    background: #4338ca;
+    transform: translateY(-2px);
+}
+
+.dark-btn {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.3s;
+}
+
+.dark-btn:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .dark-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ===== HERO ===== */
+.hero {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: white;
+    margin-top: -70px;
+    position: relative;
+}
+
+.hero-content {
+    max-width: 900px;
+    padding: 0 20px;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 52px;
+    margin-bottom: 20px;
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #fff, #e0e7ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 40px;
+    opacity: 0.9;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 60px;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: white;
+    color: #4f46e5;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-3px);
+}
+
+.hero-stats {
+    display: flex;
+    gap: 60px;
+    justify-content: center;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.stat-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* ===== SECTION ===== */
+.section {
+    padding: 80px 40px;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.section-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.section-header p {
+    font-size: 18px;
+    color: #64748b;
+}
+
+.dark-mode .section-header p {
+    color: #94a3b8;
+}
+
+/* ===== FILTRES ===== */
+.filters-container {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 40px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .filters-container {
+    background: #1e293b;
+}
+
+.filters-wrapper {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #4f46e5;
+    font-size: 13px;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 10px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: white;
+}
+
+.filter-select:hover {
+    border-color: #4f46e5;
+}
+
+.dark-mode .filter-select {
+    background: #0f172a;
+    border-color: #334155;
+    color: white;
+}
+
+.btn-reset {
+    padding: 10px 25px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-reset:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+/* ===== RESULTS INFO ===== */
+.results-info {
+    text-align: center;
+    padding: 15px;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: white;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+/* ===== GRID ===== */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.dark-mode .card {
+    background: #1e293b;
+}
+
+.card-image {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.card:hover .card-image img {
+    transform: scale(1.05);
+}
+
+.card-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.card-body h3 {
+    margin-bottom: 10px;
+    color: #4f46e5;
+}
+
+.card-body p {
+    color: #64748b;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.dark-mode .card-body p {
+    color: #94a3b8;
+}
+
+.meta {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.dark-mode .meta-item {
+    background: #0f172a;
+    color: #94a3b8;
+}
+
+/* ===== NO RESULTS ===== */
+.no-results {
+    text-align: center;
+    padding: 80px 20px;
+    background: white;
+    border-radius: 20px;
+    margin-top: 40px;
+}
+
+.dark-mode .no-results {
+    background: #1e293b;
+}
+
+.no-results-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+}
+
+.no-results h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+/* ===== WHY SECTION ===== */
+.dark {
+    background: #f1f5f9;
+}
+
+.dark-mode .dark {
+    background: #0f172a;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.box {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 15px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .box {
+    background: #1e293b;
+}
+
+.box-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.box h3 {
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+/* ===== NEWSLETTER ===== */
+.newsletter-section {
+    padding: 80px 40px;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+}
+
+.newsletter-content {
+    text-align: center;
+    color: white;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.newsletter-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.newsletter-content h2 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.newsletter-content p {
+    margin-bottom: 30px;
+}
+
+.newsletter-form {
+    display: flex;
+    gap: 15px;
+}
+
+.newsletter-form input {
+    flex: 1;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    outline: none;
+}
+
+.newsletter-form button {
+    padding: 15px 30px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.newsletter-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background: #0f172a;
+    color: white;
+    padding: 60px 40px 20px;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.social-links {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.social-link {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s;
+    font-size: 20px;
+}
+
+.social-link:hover {
+    background: #4f46e5;
+    transform: translateY(-3px);
+}
+
+.footer-section h4 {
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.footer-section a {
+    display: block;
+    color: #94a3b8;
+    text-decoration: none;
+    margin-bottom: 10px;
+    transition: color 0.3s;
+}
+
+.footer-section a:hover {
+    color: #4f46e5;
+}
+
+.footer-section p {
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 40px;
+    margin-top: 40px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #64748b;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 0 20px;
+    }
+    
+    .nav-links {
+        display: none;
+    }
+    
+    .hero h1 {
+        font-size: 32px;
+    }
+    
+    .hero p {
+        font-size: 16px;
+    }
+    
+    .hero-stats {
+        gap: 30px;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+    }
+    
+    .section {
+        padding: 60px 20px;
+    }
+    
+    .section-header h2 {
+        font-size: 28px;
+    }
+    
+    .filters-wrapper {
+        flex-direction: column;
+    }
+    
+    .filter-group {
+        width: 100%;
+    }
+    
+    .btn-reset {
+        width: 100%;
+    }
+    
+    .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-primary, .btn-secondary {
+        width: 80%;
+    }
+    
+    .newsletter-form {
+        flex-direction: column;
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .social-links {
+        justify-content: center;
+    }
+}
+</style>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+// Initialisation AOS
+AOS.init({
+    duration: 800,
+    once: true
+});
+
+// Éléments du DOM
+const filterType = document.getElementById('filterType');
+const filterDate = document.getElementById('filterDate');
+const filterLieu = document.getElementById('filterLieu');
+const resetBtn = document.getElementById('resetFilters');
+const eventsGrid = document.getElementById('eventsGrid');
+const resultsInfo = document.getElementById('resultsInfo');
+const noResultsDiv = document.getElementById('noResults');
+
+// Fonction de filtrage
+function filterEvents() {
+    const typeValue = filterType.value;
+    const dateValue = filterDate.value;
+    const lieuValue = filterLieu.value;
+    
+    const cards = document.querySelectorAll('#eventsGrid .card');
+    let visibleCount = 0;
+    
+    cards.forEach(card => {
+        const cardType = card.getAttribute('data-type');
+        const cardDate = card.getAttribute('data-date');
+        const cardLieu = card.getAttribute('data-lieu');
+        
+        let show = true;
+        
+        if (typeValue && cardType !== typeValue) show = false;
+        if (dateValue && cardDate !== dateValue) show = false;
+        if (lieuValue && cardLieu !== lieuValue) show = false;
+        
+        if (show) {
+            card.style.display = 'block';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    if (visibleCount === 0) {
+        eventsGrid.style.display = 'none';
+        noResultsDiv.style.display = 'block';
+        resultsInfo.innerHTML = '🔍 0 événement ';
+    } else {
+        eventsGrid.style.display = 'grid';
+        noResultsDiv.style.display = 'none';
+        resultsInfo.innerHTML = `🎉 ${visibleCount} événement${visibleCount > 1 ? 's' : ''} ${visibleCount > 1 ? '' : ''}`;
+    }
+}
+
+// Réinitialisation
+function resetAllFilters() {
+    filterType.value = '';
+    filterDate.value = '';
+    filterLieu.value = '';
+    filterEvents();
+}
+
+// Écouteurs d'événements
+filterType.addEventListener('change', filterEvents);
+filterDate.addEventListener('change', filterEvents);
+filterLieu.addEventListener('change', filterEvents);
+resetBtn.addEventListener('click', resetAllFilters);
+
+// Dark mode
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDark);
+}
+
+// Charger préférence dark mode
+if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+}
+
+// Filtrage initial
+filterEvents();
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+});
+</script>
+
+{% endblock %}
